@@ -1,0 +1,11 @@
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {build} from 'esbuild';
+const media=process.argv[2];
+if(!media)throw new Error('Usage: npm run test:playback -- /absolute/path/to/video.mp4');
+import electron from 'electron';
+const name=media.endsWith('.ccopy')?'project-playback':media==='--voice'?'voice-playback':'playback';
+await build({entryPoints:[`tests/${name}-native.jsx`],bundle:true,outfile:`evidence/${name}-probe.js`});
+const result=spawnSync(electron,[`tests/${name}-probe.cjs`,path.resolve(media)],{stdio:'inherit'});
+if(result.error)throw result.error;
+process.exit(result.status??1);

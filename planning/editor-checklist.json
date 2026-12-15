@@ -1,0 +1,405 @@
+{
+  "objective": "Complete all 32 editor audit items and review after each one",
+  "reviewRule": "Do not mark complete without implementation, scoped automated checks and runtime/visual review where applicable. Final install and full audit remain required.",
+  "items": [
+    {
+      "id": 1,
+      "title": "Timeline thumbnails",
+      "acceptance": "Render actual source frames across visible clips; respect trim, speed, zoom and scroll; cache and bound decoding.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/timeline-media.test.mjs: source sampling, trim, speed, scroll, zoom, decoded RGB and disk cache",
+        "evidence/timeline-media-result.json: native renderer review passed",
+        "evidence/timeline-thumbnails-review.png: visually reviewed green-to-blue source transition after trim and fit",
+        "Actual 3.5 GB recording: 5 distinct decoded samples at 1/60/500/1000/1900 seconds, 222 ms"
+      ],
+      "installed": true
+    },
+    {
+      "id": 2,
+      "title": "Audio waveforms",
+      "acceptance": "Display real waveform peaks on video/audio clips, with correct trim, speed, zoom and gain.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/timeline-media.test.mjs: real PCM peaks, silence, opposite-polarity stereo, cache, trim/speed/gain/fades/zoom",
+        "evidence/timeline-waveforms-result.json: native canvas checks passed",
+        "evidence/timeline-waveforms-review.png: visually reviewed waveforms on video and audio clips",
+        "Actual recording: 474132 peaks over 1975.55 seconds; 88218 ms first analysis, 7 ms cached"
+      ],
+      "installed": true
+    },
+    {
+      "id": 3,
+      "title": "Magnetic main track",
+      "acceptance": "Provide independent magnetic-track mode with automatic gap closing and insertion.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/editing.test.mjs: magnetic insertion, reorder, gap closure, locks, duration edits and moves off main",
+        "evidence/editor-result.json: native magnet toggle, duplication/deletion/undo/redo and independent snapping passed"
+      ],
+      "installed": true
+    },
+    {
+      "id": 4,
+      "title": "Clip overlap handling",
+      "acceptance": "Give moves, pastes and duplicates predictable collision/insertion behavior without accidental hidden overlaps.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/editing.test.mjs: insertion preserves source material; overwrite retains uncovered tails and correct offsets; moving/trim collision boundaries",
+        "evidence/editor-result.json: native insert/overwrite paste and exact undo restoration passed"
+      ],
+      "installed": true
+    },
+    {
+      "id": 5,
+      "title": "Linked clips and groups",
+      "acceptance": "Link/unlink video/audio and group/ungroup selections; preserve sync through edits.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/editing.test.mjs: groups, link expansion, independent copies, locks, source-aligned cuts/trims, insertion/overwrite, magnetic packing, ripple deletion and slow-speed edits",
+        "evidence/editor-result.json: native grouping/duplication/ungrouping passed",
+        "evidence/timeline-linked-result.json: actual video/audio separation, linked split, linked delete and undo passed",
+        "evidence/timeline-linked-review.png: reviewed linked clip badges and split video/audio timing"
+      ],
+      "installed": true
+    },
+    {
+      "id": 6,
+      "title": "Selection",
+      "acceptance": "Add marquee selection, additive selection and clear multiple-selection behavior.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/editing.test.mjs: marquee bounds, zoom, tracks and locked exclusions",
+        "evidence/editor-result.json: native marquee, additive selection, cancellation, single-click and unchanged project/playhead passed"
+      ],
+      "installed": true
+    },
+    {
+      "id": 7,
+      "title": "Track organization",
+      "acceptance": "Rename, reorder, delete and resize tracks while preserving media and compositing order.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/editing.test.mjs: track index remapping, designated main track, source preservation, minimal tracks and replacement media tracks",
+        "evidence/editor-result.json: native rename/reorder/resize/delete and undo passed"
+      ],
+      "installed": true
+    },
+    {
+      "id": 8,
+      "title": "Timeline navigation",
+      "acceptance": "Anchor zoom, scroll at edges during drags, and support exact timecode navigation.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/navigation.test.mjs: timecode validation, frame alignment, zoom anchoring and edge velocities",
+        "evidence/editor-result.json: native timecode entry, invalid frames, keyboard and wheel zoom anchoring, stationary edge drag and one-step undo passed",
+        "evidence/editor-tools.png: reviewed navigation layout"
+      ],
+      "installed": true
+    },
+    {
+      "id": 9,
+      "title": "Layout matching",
+      "acceptance": "Review against CapCut and match toolbar order, icons, spacing, typography, clips and inspector density.",
+      "status": "reviewed",
+      "evidence": [
+        "Direct visual comparison with installed CapCut editor on Dec 6: panel proportions, category bar, inspector density, split/trim glyphs, toolbar order and clip borders",
+        "evidence/editor-layout-review.png: reviewed compact layout",
+        "evidence/editor-result.json: all 17 interaction scenarios pass after layout changes"
+      ],
+      "installed": true
+    },
+    {
+      "id": 10,
+      "title": "Resizable panels",
+      "acceptance": "Resize browser, player, inspector and timeline with persisted dimensions.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/workspace.test.mjs: constraints and resize bounds across window sizes",
+        "evidence/workspace-result.json: native media/player/inspector/timeline drags, reload persistence, minimum sizes and keyboard reset passed",
+        "evidence/workspace-small-review.png and workspace-review.png: visually reviewed"
+      ],
+      "installed": true
+    },
+    {
+      "id": 11,
+      "title": "Shortcut customization",
+      "acceptance": "Edit mappings with conflict detection and verify defaults against CapCut.",
+      "status": "reviewed",
+      "evidence": [
+        "evidence/capcut-shortcut-reference.json: directly observed installed CapCut bindings",
+        "tests/shortcuts.test.mjs: routing, custom maps, conflicts, reserved text/system shortcuts and validation",
+        "evidence/shortcuts-result.json: native recording, conflict prevention, changed accelerators, persistence and reset passed",
+        "evidence/shortcuts-review.png: reviewed searchable editor"
+      ],
+      "installed": true
+    },
+    {
+      "id": 12,
+      "title": "Multiple-clip inspector",
+      "acceptance": "Support deliberate batch property editing with mixed-value indicators.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/batch.test.mjs: mixed values, selected/eligible clips, locks, bounded fades and linked speed changes",
+        "evidence/editor-result.json: 19 native editor scenarios passed including batch field typing, cancellation and single-step undo",
+        "evidence/batch-inspector-review.png: visually reviewed mixed indicators and batch scope"
+      ],
+      "installed": true
+    },
+    {
+      "id": 13,
+      "title": "Preview transform handles",
+      "acceptance": "Direct layer selection, corner resize, rotation handles and alignment guides.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/geometry.test.mjs: rotated hit testing, media fit, anchored corner scaling and alignment",
+        "evidence/preview-handles-result.json: native layer selection, movement, resize, rotation, guides, Escape and exact undo passed",
+        "evidence/preview-handles-review.png: visually reviewed independent layer handles"
+      ],
+      "installed": true
+    },
+    {
+      "id": 14,
+      "title": "Crop and flip",
+      "acceptance": "Freeform/preset crops and horizontal/vertical flips with matching exports.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/crop.test.mjs: source bounds, aspect presets and real FFmpeg crop/flip output pixels",
+        "evidence/crop-result.json: native freeform, preset, flip and undo interactions; preview sampled colors match export expectations",
+        "evidence/crop-review.png: visually reviewed crop controls and preview"
+      ],
+      "installed": true
+    },
+    {
+      "id": 15,
+      "title": "Keyframes",
+      "acceptance": "Animate position, scale, rotation, opacity and volume; support easing and matching exports.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/keyframes.test.mjs: easing, source-continuous split/trim, extended left trims, FFmpeg expression parity and real animated video/audio export",
+        "tests/batch.test.mjs: batch edits insert points on animated properties",
+        "evidence/keyframes-result.json: native add/edit/easing/seek/delete/undo passed",
+        "evidence/keyframes-review.png and keyframe-export-review.mp4: reviewed editor and animated export"
+      ],
+      "installed": true
+    },
+    {
+      "id": 16,
+      "title": "Transitions",
+      "acceptance": "Actual adjacent-clip transitions with editable duration handles and matching exports.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/transitions.test.mjs: adjacency, locks, source handles, linked audio, real dissolve/black export colors and audio",
+        "evidence/transitions-result.json: native apply, preview pixels, duration handles, removal and undo passed",
+        "evidence/transitions-review.png and transition-dissolve-review.mp4: reviewed layout and blended midpoint",
+        "All 55 tests passed; bounded sample-based audio padding fixes non-monotonic timestamps"
+      ],
+      "installed": true
+    },
+    {
+      "id": 17,
+      "title": "Speed tools",
+      "acceptance": "Speed curves/ramps, reverse and freeze frames with correct audio and export.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/speed.test.mjs: curve integration, linked timing, source reset, freeze insertion, real reverse/ramp/audio and final export",
+        "evidence/speed-tools-result.json: native curve editing/apply, reverse preview, reset, freeze, undo and waveform passed",
+        "evidence/speed-tools-review.png, speed-ramp-export-review.mp4 and speed-reverse-review.mp4: reviewed",
+        "All 58 tests passed; replaced-source preview and thumbnail caches now refresh"
+      ],
+      "installed": true
+    },
+    {
+      "id": 18,
+      "title": "Audio controls",
+      "acceptance": "Meters, decibel gain, independent audio fades and normalization.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/audio.test.mjs: peak measurement, dB gain, independent fades and actual export audio levels",
+        "evidence/audio-tools-result.json: native gain, separate fades, normalization, audible stereo meters and undo passed",
+        "evidence/audio-tools-review.png: reviewed live -1 dB stereo output",
+        "evidence/playback-result.json: actual 3.5 GB recording advanced 76 frames, sought in 40 ms, resumed 36 frames and remained audible"
+      ],
+      "installed": true
+    },
+    {
+      "id": 19,
+      "title": "Text styling",
+      "acceptance": "Outline, background, alignment, spacing, font choice and text animation.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/text.test.mjs: text layout bounds and editable animation presets",
+        "evidence/text-style-result.json: native fonts, spacing, alignment, outline/background colors, actual MP4 export, animation and undo passed",
+        "evidence/text-style-review.png and text-style-export-review.mp4: visually reviewed",
+        "All 62 automated tests passed"
+      ],
+      "installed": true
+    },
+    {
+      "id": 20,
+      "title": "Captions",
+      "acceptance": "Subtitle import/export, caption list editing and automatic transcription.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/captions.test.mjs: SRT/VTT timing/text round-trip, insertion, locks, split and merge",
+        "tests/transcription.test.mjs: actual local speech recognition, cache and in-flight cancellation",
+        "evidence/captions-result.json and automatic-captions-result.json: native import/edit/split/merge/export, speech generation, cue placement and undo passed",
+        "evidence/captions-review.png, automatic-captions-review.png and transcription-review.srt: reviewed",
+        "Official Whisper base model SHA-1 verified; all 66 automated tests passed"
+      ],
+      "installed": true
+    },
+    {
+      "id": 21,
+      "title": "Effects",
+      "acceptance": "Actual parameterized effects with editable timing and matching exports.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/effects.test.mjs: timing, trim/split continuity, validation and all five real FFmpeg effects sampled against shared preview math",
+        "evidence/effects-result.json: native strength/timing, preview pixels, reorder, bypass, split and undo passed",
+        "evidence/effects-review.png and effect-*-review.mp4: reviewed",
+        "All 68 automated tests passed"
+      ],
+      "installed": true
+    },
+    {
+      "id": 22,
+      "title": "Color adjustment",
+      "acceptance": "Exposure, temperature, highlights/shadows, HSL, curves and LUTs with preview/export consistency.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/color.test.mjs: exposure/white balance/tones/HSL/curves/imported LUT math and real exported pixel parity",
+        "evidence/color-result.json: native GPU preview sampled in three quadrants, HSL, curve drag with single undo, LUT import/strength and bypass passed",
+        "evidence/color-review.png and color-*-review.mp4: reviewed",
+        "All 70 automated tests passed"
+      ],
+      "installed": true
+    },
+    {
+      "id": 23,
+      "title": "Blend modes",
+      "acceptance": "Actual compositing modes beyond opacity, consistent in preview and export.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/blend.test.mjs: seven real compositing modes, partial opacity, transformed bounds and inactive time match RGB formulas",
+        "evidence/blend-result.json: all native preview modes, opacity preservation and undo passed",
+        "evidence/blend-review.png and blend-*-review.mp4: reviewed"
+      ],
+      "installed": true
+    },
+    {
+      "id": 24,
+      "title": "Masks",
+      "acceptance": "Editable shapes, feathering, inversion and animation, consistent in preview and export.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/masks.test.mjs: bounded alpha, inversion, cut continuity and actual FFmpeg shape/feather/rotation/animation export parity",
+        "evidence/masks-result.json: native GPU mask pixels, inversion, bypass, keyframe edits and undo passed",
+        "evidence/masks-review.png and mask-*-review.mp4: reviewed"
+      ],
+      "installed": true
+    },
+    {
+      "id": 25,
+      "title": "Background removal",
+      "acceptance": "Chroma key and automatic subject cutout as separately verified tools.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/cutout.test.mjs: chroma alpha/spill, actual key export, local Vision still/video cutout, slowed timing, source restore, audio, alpha export, cache and cancellation",
+        "evidence/chroma-result.json: native key controls, GPU edge pixels, bypass and undo passed",
+        "evidence/automatic-cutout-result.json: native video segmentation, transparent preview, audible playback, restore-original and undo passed",
+        "evidence/chroma-review.png, automatic-cutout-review.png, auto-cutout-video-review.webm and auto-cutout-export-review.mp4: reviewed"
+      ],
+      "installed": true
+    },
+    {
+      "id": 26,
+      "title": "Stabilization and tracking",
+      "acceptance": "Separately implemented stabilization and motion tracking tools.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/motion.test.mjs: measured stabilization reduces jitter 9.03 to 5.88 pixels; native Vision tracking maximum center error 6.46 pixels on controlled moving subject",
+        "evidence/stabilization-result.json: native render, audible playback, restore-source and undo passed",
+        "evidence/tracking-result.json: native ROI controls, target attachment, editable keyframes, removal and undo passed",
+        "evidence/stabilization-review.png, tracking-review.png, stabilization-before.mp4 and stabilization-after.mp4: reviewed"
+      ],
+      "installed": true
+    },
+    {
+      "id": 27,
+      "title": "Media browser",
+      "acceptance": "Source preview/scrub, folders, sorting, grid/list and missing-file relinking.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/media-browser.test.mjs: folder filtering/sorting and relink validation preserve clip identity and source ranges",
+        "evidence/media-browser-result.json: native audible source playback, scrub, source in/out insertion, folders, grid/list, sorting, relink and undo passed",
+        "evidence/media-browser-review.png: reviewed source organization view"
+      ],
+      "installed": true
+    },
+    {
+      "id": 28,
+      "title": "Proxy workflow",
+      "acceptance": "Generate editing proxies and retain original sources for export.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/proxy.test.mjs: real 1080p to 360p proxies retain timing/audio, cache and source bytes; real exports use original path",
+        "evidence/proxy-controls-result.json: native proxy creation, 1920-to-640 playback switch, audible playback, original toggle and undo passed",
+        "evidence/proxy-controls-review.png, proxy-review.mp4 and proxy-original-export-review.mp4: reviewed"
+      ],
+      "installed": true
+    },
+    {
+      "id": 29,
+      "title": "Project recovery",
+      "acceptance": "Reliable autosave recovery, remembered project paths and workspace restoration.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/recovery.test.mjs: serialized atomic writes, checksum fallback, crash during project activation, stale autosave isolation and saved path restoration",
+        "evidence/recovery-result.json: native snapshot restore, remembered path, selection, playhead and history isolation passed",
+        "evidence/recovery-review.png: visually reviewed recovery window; immediate drafts are flushed on normal quit"
+      ],
+      "installed": true
+    },
+    {
+      "id": 30,
+      "title": "Export matching",
+      "acceptance": "Verify every preview effect against export; add bitrate, codec and range export.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/export-options.test.mjs: actual H.264/HEVC codec, bitrate arguments, exact range colors, duration and audible alignment",
+        "evidence/export-controls-result.json: native codec/bitrate/range controls and layered preview-to-export pixel comparison passed",
+        "evidence/export-controls-review.png and export-layered-parity-review.mp4: reviewed; existing per-feature real export tests cover crop/flip, keyframes, transitions, speed, audio, text, effects, color, blend, masks and cutout"
+      ],
+      "installed": true
+    },
+    {
+      "id": 31,
+      "title": "Compound clips/subprojects",
+      "acceptance": "Create editable nested sequences from selections.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/compound.test.mjs: editable nested source timing, layer protection, instance updates, cycle validation, real alpha/audio render and final export",
+        "evidence/compound-result.json: native creation, contents editing, local undo/redo, parent undo, transparent preview and audio passed",
+        "evidence/compound-editor-review.png, compound-alpha-review.webm and compound-export-review.mp4: reviewed"
+      ],
+      "installed": true
+    },
+    {
+      "id": 32,
+      "title": "Asset libraries",
+      "acceptance": "Useful local sticker/filter/effect libraries beyond text symbols and basic presets.",
+      "status": "reviewed",
+      "evidence": [
+        "tests/asset-library.test.mjs: 24 original vector assets and 16 distinct color transforms with neutral-strength restoration",
+        "tests/effects.test.mjs: all 11 timed effects match actual exported pixels",
+        "evidence/asset-library-result.json: native graphic decoding/insertion, PNG transparency, favorites, color looks/strength and new effects with undo passed",
+        "evidence/sticker-library-review.png, filter-library-review.png and effect-library-review.png: visually reviewed"
+      ],
+      "installed": true
+    }
+  ],
+  "completedAt": "2026-12-07T00:35:21.079936+00:00",
+  "installedVersion": "1.0.8",
+  "finalVerification": "evidence/checkpoint-1.0.8.json"
+}

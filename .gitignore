@@ -1,0 +1,37 @@
+# Local projects, recordings and inspection output
+/Voice Edit/
+/evidence/
+/tools/
+*.ccopy
+*.ccopy.*
+*.backup
+*.mp4
+*.mov
+*.webm
+*.m4a
+*.mp3
+*.wav
+!tests/fixtures/caption-speech.wav
+
+# Dependencies, app bundles, native binaries and downloaded weights
+node_modules/
+dist/
+release/
+bin/
+*.dmg
+*.app/
+models/*.bin
+models/*.pt
+models/*.partial
+__pycache__/
+*.pyc
+
+# Machine-specific configuration and macOS metadata
+.env
+.env.*
+*.pem
+*.p12
+*.key
+*.mobileprovision
+.DS_Store
+._*

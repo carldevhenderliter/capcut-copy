@@ -1,0 +1,12 @@
+import {execFileSync} from 'node:child_process';
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+import {reconcileMachoUuid} from '../vendor/rea/machoUuid.ts';
+const target='/Applications/CapCut.app/Contents/MacOS/CapCut';
+const uuidOutput=execFileSync('/usr/bin/dwarfdump',['--uuid',target],{encoding:'utf8'});
+const loadCommands=execFileSync('/usr/bin/otool',['-l',target],{encoding:'utf8',maxBuffer:8e6});
+const linkage=execFileSync('/usr/bin/otool',['-L',target],{encoding:'utf8'});
+const commands=[...loadCommands.matchAll(/cmd LC_UUID\s+cmdsize \d+\s+uuid ([A-Fa-f0-9-]+)/g)].map(m=>({kind:'LC_UUID',fields:{uuid:m[1]}}));
+const result=reconcileMachoUuid(commands,uuidOutput,target,null);
+const report={target,sha256:createHash('sha256').update(fs.readFileSync(target)).digest('hex'),rea:{repository:'https://github.com/morluto/rea',commit:'bec6e80d33e68979715c6fe21de79b0a5c550da0',module:'src/native/parsers/machoUuid.ts',method:'Source module execution with Node type stripping; not a full REA MCP or CLI session',uuid:result},observed:{linkedQtFrameworks:linkage.split('\n').filter(s=>s.includes('Qt')).map(s=>s.trim()),interface:'Observed directly using computer-use screenshot of the installed editor'},inference:'CapCut uses native Qt frameworks. The new Electron application recreates the observed workspace and implements editing independently.',limitations:['No CapCut source code recovered','No native decompiler installed or used','Cloud services, AI tools, proprietary effects and full behavioral parity are not reproduced']};
+fs.mkdirSync('evidence',{recursive:true});fs.writeFileSync('evidence/capcut-inspection.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));

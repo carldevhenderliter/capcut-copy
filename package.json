@@ -1,0 +1,43 @@
+{
+  "name": "capcut-copy",
+  "productName": "CapCut Copy",
+  "version": "1.0.34",
+  "private": true,
+  "description": "Local desktop video editor inspired by the CapCut editing workspace",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "start": "npm run build && node scripts/start.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "package": "npm run build:native && npm run build && node scripts/package.mjs",
+    "inspect": "node scripts/inspect-capcut.mjs",
+    "test:playback": "node scripts/test-playback.mjs",
+    "test:voice-playback": "node scripts/test-playback.mjs --voice",
+    "test:editor": "npm run build && node scripts/test-editor.mjs",
+    "test:timeline-media": "npm run build && node scripts/test-timeline-media.mjs",
+    "test:workspace": "npm run build && node scripts/test-workspace.mjs",
+    "test:captions": "npm run build && node scripts/test-workspace.mjs --captions",
+    "test:guide": "npm run build && node scripts/test-workspace.mjs --guide",
+    "test:slip": "npm run build && node scripts/test-workspace.mjs --slip",
+    "test:snapping": "npm run build && node scripts/test-workspace.mjs --snapping",
+    "test:screen": "npm run build && node scripts/test-workspace.mjs --screen",
+    "test:timelines": "npm run build && node scripts/test-workspace.mjs --timelines",
+    "test:fullscreen": "npm run build && node scripts/test-workspace.mjs --fullscreen",
+    "model:resemble": "python3 scripts/resemble-model.py",
+    "build:native": "node scripts/build-native.mjs",
+    "pretest": "mkdir -p evidence",
+    "models": "python3 scripts/whisper-model.py && npm run model:resemble",
+    "dist:mac": "npm run models && npm run build:native && npm run build && node scripts/package.mjs --dmg"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "lucide-react": "^0.468.0"
+  },
+  "devDependencies": {
+    "vite": "^6.3.5",
+    "electron": "41.2.1"
+  }
+}

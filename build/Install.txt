@@ -1,0 +1,19 @@
+CAPCUT COPY    /    APPLE SILICON    /    macOS 14 or later
+
+1. Drag CapCut Copy into Applications.
+2. For media import and export, install FFmpeg. For automatic captions,
+   install whisper.cpp too. If you have Homebrew, run this in Terminal
+
+   brew install ffmpeg whisper.cpp
+
+   Homebrew is available at https://brew.sh/
+3. Eject the disk image and open CapCut Copy from Applications.
+
+The app is signed locally. Apple has not notarized this build.
+If macOS blocks launch, check the release checksum and source before
+deciding whether to allow the app in System Settings > Privacy & Security.
+
+Screen recording and microphone access are optional. Approve them when
+you use those features. See README.md on GitHub for Python voice tools.
+
+https://github.com/carldevhenderliter/capcut-copy

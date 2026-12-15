@@ -1,0 +1,61 @@
+name: Mac release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check architecture and release version
+        run: |
+          test "$(uname -m)" = arm64
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+          fi
+      - run: npm ci --no-audit --no-fund
+      - run: node --test tests/timelines.test.mjs tests/editing.test.mjs
+      - run: npm run dist:mac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-arm64
+          path: release/*.dmg*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5
+
+  publish:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mac-arm64
+      - name: Publish disk image and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c *.dmg.sha256
+          gh release create "$GITHUB_REF_NAME" *.dmg *.dmg.sha256 \
+            --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "CapCut Copy $GITHUB_REF_NAME for Mac" \
+            --notes 'Download the DMG under Assets. Open it and drag CapCut Copy into Applications.
+
+          Requires an Apple silicon Mac running macOS 14 or later. Install FFmpeg for media import and export, and whisper.cpp for local captions. With Homebrew, run `brew install ffmpeg whisper.cpp`.
+
+          This build is ad-hoc signed. Apple has not notarized it. See the README for setup, checksum verification and optional voice tools.'

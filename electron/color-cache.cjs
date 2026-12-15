@@ -1,0 +1,3 @@
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto'),color=require('./color.cjs');
+function colorFilter(c){if(!color.enabled(c))return [];const key=crypto.createHash('sha256').update(JSON.stringify(color.settings(c))).digest('hex'),dir=path.join(os.tmpdir(),'capcut-color-luts'),file=path.join(dir,key+'.cube');if(!fs.existsSync(file)){fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(file,color.cube(color.makeLut(c)));}return [`lut3d=file='${file.replaceAll('\\','\\\\').replaceAll("'","\\'").replaceAll(':','\\:')}':interp=trilinear`];}
+module.exports={colorFilter};

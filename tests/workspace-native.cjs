@@ -1,0 +1,20 @@
+const {app,BrowserWindow,ipcMain}=require('electron');
+const path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict');
+app.setPath('userData','/private/tmp/capcut-workspace-review');
+let win;const checks=[],delay=ms=>new Promise(r=>setTimeout(r,ms));
+const js=code=>win.webContents.executeJavaScript(code,true);
+ipcMain.handle('configure-shortcuts',()=>true);
+ipcMain.handle('restore',()=>({version:1,name:'Workspace review',width:1920,height:1080,fps:30,assets:[],clips:[]}));ipcMain.handle('autosave',()=>true);
+const measure=()=>js(`Object.fromEntries(['media-panel','player-panel','inspector-panel','timeline-panel'].map(c=>{const r=document.querySelector('.'+c).getBoundingClientRect();return [c,{width:r.width,height:r.height,x:r.x,y:r.y}]}))`);
+async function drag(label,dx,dy){const p=await js(`(()=>{const r=document.querySelector('[aria-label="${label}"]').getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}})()`);win.webContents.sendInputEvent({type:'mouseDown',...p,button:'left',clickCount:1});win.webContents.sendInputEvent({type:'mouseMove',x:p.x+dx,y:p.y+dy});await delay(80);win.webContents.sendInputEvent({type:'mouseUp',x:p.x+dx,y:p.y+dy,button:'left',clickCount:1});await delay(80);}
+app.whenReady().then(async()=>{try{
+ win=new BrowserWindow({width:1500,height:950,show:true,webPreferences:{preload:path.join(__dirname,'../electron/preload.cjs'),contextIsolation:true,sandbox:true}});await win.loadFile(path.join(__dirname,'../dist/index.html'));win.focus();await js("localStorage.removeItem('capcut-copy.workspace.v1')");await win.reload();await delay(300);
+ const initial=await measure();await drag('Resize media and player panels',80,0);let next=await measure();assert.ok(Math.abs(next['media-panel'].width-initial['media-panel'].width-80)<2);assert.ok(next['player-panel'].width<initial['player-panel'].width);checks.push('Media/player divider resizes adjacent panels');
+ await drag('Resize player and inspector panels',-55,0);next=await measure();assert.ok(Math.abs(next['inspector-panel'].width-initial['inspector-panel'].width-55)<2);checks.push('Player/inspector divider resizes adjacent panels');
+ await drag('Resize timeline panel',0,-70);next=await measure();assert.ok(Math.abs(next['timeline-panel'].height-initial['timeline-panel'].height-70)<2);checks.push('Timeline divider resizes vertically');
+ await win.reload();await delay(250);const restored=await measure();for(const key of Object.keys(next))for(const dim of ['width','height'])assert.ok(Math.abs(next[key][dim]-restored[key][dim])<1);checks.push('All panel sizes restore after renderer restart');
+ win.setSize(1060,740);await delay(250);const small=await measure();assert.ok(small['media-panel'].width>=280);assert.ok(small['player-panel'].width>=300);assert.ok(small['inspector-panel'].width>=270);assert.ok(small['timeline-panel'].height>=230);await win.webContents.capturePage().then(i=>fs.writeFileSync(path.join(__dirname,'../evidence/workspace-small-review.png'),i.toPNG()));checks.push('Smaller window retains usable panel dimensions');
+ await js("document.querySelector('[aria-label=\"Resize media and player panels\"]').focus()");win.webContents.sendInputEvent({type:'keyDown',keyCode:'Home'});win.webContents.sendInputEvent({type:'keyUp',keyCode:'Home'});await delay(80);assert.equal(await js("JSON.parse(localStorage.getItem('capcut-copy.workspace.v1')).media"),.34);checks.push('Keyboard reset restores defaults');
+ win.setSize(1500,950);await delay(200);await win.webContents.capturePage().then(i=>fs.writeFileSync(path.join(__dirname,'../evidence/workspace-review.png'),i.toPNG()));fs.writeFileSync(path.join(__dirname,'../evidence/workspace-result.json'),JSON.stringify({pass:true,checks},null,2));console.log(checks);app.exit(0);
+}catch(error){console.error(error);fs.writeFileSync(path.join(__dirname,'../evidence/workspace-result.json'),JSON.stringify({pass:false,checks,error:error.stack},null,2));app.exit(1);}});
+setTimeout(()=>app.exit(1),20000);

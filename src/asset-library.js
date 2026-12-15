@@ -1,0 +1,48 @@
+// Original local vector artwork. These assets need no download or subscription.
+const arrow='<path d="M28 108h124V64l78 64-78 64v-44H28z"/>';
+export const stickers=[
+ ['arrow','Bold arrow','Arrows',arrow],
+ ['curved-arrow','Curved arrow','Arrows','<path d="M30 204c-8-82 40-118 124-116V44l76 66-76 60v-42c-66-6-100 17-124 76z"/>'],
+ ['double-arrow','Double arrow','Arrows','<path d="M16 128l64-60v38h96V68l64 60-64 60v-38H80v38z"/>'],
+ ['circle-arrow','Circle arrow','Arrows','<path d="M210 104a88 88 0 1 0-12 88" fill="none" stroke="PRIMARY" stroke-width="24"/><path d="M157 102l80-60-8 98z"/>'],
+ ['speech','Speech bubble','Callouts','<path d="M28 40h200v142H112l-56 40v-40H28z"/><path d="M62 82h130M62 116h96" stroke="ACCENT" stroke-width="14" stroke-linecap="round"/>'],
+ ['thought','Thought bubble','Callouts','<path d="M54 160C8 158 8 102 36 90 20 38 92 18 114 47c32-46 104-12 96 29 53 28 26 94-11 88-25 36-61 25-79 6-30 25-59 14-66-10z"/><circle cx="73" cy="207" r="16"/><circle cx="42" cy="234" r="9"/>'],
+ ['burst','Comic burst','Callouts','<path d="M128 12l22 58 57-36-21 63 62 9-50 37 39 49-63-8-8 59-39-45-41 44-6-61-62 14 33-53-43-34 60-14-12-59 51 31z"/>'],
+ ['ribbon','Ribbon banner','Callouts','<path d="M12 82h44v94H12l20-47zM200 82h44l-20 47 20 47h-44z" fill="ACCENT"/><path d="M42 64h172v104H42z"/>'],
+ ['pin','Location pin','Callouts','<path d="M128 12a83 83 0 0 0-83 83c0 63 83 149 83 149s83-86 83-149a83 83 0 0 0-83-83z"/><circle cx="128" cy="95" r="30" fill="ACCENT"/>'],
+ ['check','Verified badge','Social','<path d="M128 12l28 20 34-1 12 32 28 20-8 34 8 34-28 20-12 32-34-1-28 20-28-20-34 1-12-32-28-20 8-34-8-34 28-20 12-32 34 1z"/><path d="M77 118l35 36 66-72" fill="none" stroke="ACCENT" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>'],
+ ['play','Play button','Social','<rect x="18" y="54" width="220" height="148" rx="40"/><path d="M105 88l66 40-66 40z" fill="ACCENT"/>'],
+ ['bell','Notification bell','Social','<path d="M48 181c25-24 24-45 24-79a56 56 0 0 1 112 0c0 34-1 55 24 79zM102 199h52a26 26 0 0 1-52 0"/><path d="M31 66l-13 30M225 66l13 30" stroke="PRIMARY" stroke-width="14" stroke-linecap="round"/>'],
+ ['heart','Heart badge','Social','<path d="M128 226S12 154 12 83c0-61 83-76 116-22 33-54 116-39 116 22 0 71-116 143-116 143z"/><path d="M48 88c0-20 15-30 32-25" fill="none" stroke="ACCENT" stroke-width="13" stroke-linecap="round"/>'],
+ ['camera','Camera badge','Social','<rect x="20" y="64" width="216" height="160" rx="22"/><path d="M74 64l16-31h76l16 31z"/><circle cx="128" cy="139" r="48" fill="ACCENT"/><circle cx="128" cy="139" r="29"/><circle cx="207" cy="91" r="10" fill="ACCENT"/>'],
+ ['frame','Rounded frame','Frames','<rect x="20" y="20" width="216" height="216" rx="28" fill="none" stroke="PRIMARY" stroke-width="14"/>'],
+ ['corners','Focus corners','Frames','<path d="M26 89V26h63M167 26h63v63M230 167v63h-63M89 230H26v-63" fill="none" stroke="PRIMARY" stroke-width="16"/>'],
+ ['polaroid','Photo frame','Frames','<path d="M22 10h212v236H22zM40 28v164h176V28z" fill-rule="evenodd"/><path d="M86 220h84" stroke="ACCENT" stroke-width="7"/>'],
+ ['circle-frame','Circle frame','Frames','<circle cx="128" cy="128" r="106" fill="none" stroke="PRIMARY" stroke-width="14"/><circle cx="128" cy="128" r="89" fill="none" stroke="ACCENT" stroke-width="3"/>'],
+ ['sparkles','Sparkles','Shapes','<path d="M102 30l21 66 67 22-67 22-21 68-23-68-67-22 67-22zM208 12l10 29 28 10-28 10-10 29-10-29-28-10 28-10zM204 164l10 28 28 10-28 10-10 28-10-28-28-10 28-10z"/>'],
+ ['lightning','Lightning','Shapes','<path d="M138 8L35 144h73l-16 104 129-155h-81l33-85z"/>'],
+ ['sun','Sun rays','Shapes','<circle cx="128" cy="128" r="58"/><g stroke="PRIMARY" stroke-width="14" stroke-linecap="round"><path d="M128 15v26M128 215v26M15 128h26M215 128h26M48 48l19 19M189 189l19 19M48 208l19-19M189 67l19-19"/></g>'],
+ ['flower','Flower','Shapes','<g><ellipse cx="128" cy="68" rx="30" ry="55"/><ellipse cx="128" cy="188" rx="30" ry="55"/><ellipse cx="68" cy="128" rx="55" ry="30"/><ellipse cx="188" cy="128" rx="55" ry="30"/></g><circle cx="128" cy="128" r="35" fill="ACCENT"/>'],
+ ['label','Price tag','Callouts','<path d="M16 32h124l100 96-100 96H16z"/><circle cx="185" cy="128" r="15" fill="ACCENT"/><path d="M48 87h75M48 128h75M48 169h75" stroke="ACCENT" stroke-width="10"/>'],
+ ['underline','Brush underline','Shapes','<path d="M12 154Q94 93 246 113l-9 22Q126 115 23 175zM28 188q109-47 196-34l-15 17q-98-5-181 30z"/>'],
+].map(([id,name,category,body])=>({id,name,category,body}));
+export function stickerSvg(id,primary='#00c8d5',accent='#ffffff'){const item=stickers.find(s=>s.id===id);if(!item)throw new Error('Unknown sticker.');if(![primary,accent].every(c=>/^#[0-9a-f]{6}$/i.test(c)))throw new Error('Choose valid sticker colors.');return `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 256 256"><g fill="${primary}">${item.body.replaceAll('PRIMARY',primary).replaceAll('ACCENT',accent)}</g></svg>`;}
+export const filterLooks=[
+ {id:'clean',name:'Clean daylight',category:'Natural',contrast:104,saturation:106,color:{exposure:.1,highlights:-12,shadows:10}},
+ {id:'warm',name:'Warm portrait',category:'Portrait',contrast:96,saturation:94,color:{temperature:23,tint:5,highlights:-18,shadows:12,hsl:{red:{luminance:8,saturation:-5},yellow:{luminance:5,saturation:-5}}}},
+ {id:'cool',name:'Cool morning',category:'Natural',contrast:103,saturation:92,color:{temperature:-22,shadows:12,curves:{blue:[{x:0,y:.03},{x:1,y:1}]}}},
+ {id:'cinema',name:'Teal cinema',category:'Cinema',contrast:112,saturation:82,color:{highlights:-20,shadows:8,curves:{red:[{x:0,y:0},{x:.4,y:.35},{x:1,y:1}],blue:[{x:0,y:.07},{x:.5,y:.49},{x:1,y:.95}]}}},
+ {id:'golden',name:'Golden hour',category:'Natural',contrast:106,saturation:110,color:{temperature:32,exposure:.15,highlights:-25,hsl:{yellow:{hue:-12,luminance:8}}}},
+ {id:'noir',name:'Soft noir',category:'Cinema',contrast:118,saturation:0,color:{highlights:-20,shadows:15,curves:{master:[{x:0,y:.025},{x:.3,y:.22},{x:.7,y:.78},{x:1,y:.98}]}}},
+ {id:'matte',name:'Matte film',category:'Film',contrast:98,saturation:78,color:{temperature:10,curves:{master:[{x:0,y:.09},{x:.3,y:.29},{x:.75,y:.73},{x:1,y:.94}]}}},
+ {id:'chrome',name:'Silver chrome',category:'Film',contrast:122,saturation:65,color:{temperature:-9,tint:4,highlights:-16,shadows:6}},
+ {id:'rose',name:'Rose portrait',category:'Portrait',contrast:94,saturation:91,color:{temperature:12,tint:20,shadows:18,highlights:-22}},
+ {id:'forest',name:'Forest greens',category:'Natural',contrast:109,saturation:108,color:{hsl:{green:{hue:-16,saturation:15,luminance:-10},yellow:{hue:14,saturation:-12}},highlights:-14}},
+ {id:'ocean',name:'Ocean blues',category:'Natural',contrast:106,saturation:110,color:{temperature:-12,hsl:{cyan:{hue:10,saturation:18,luminance:8},blue:{saturation:12,luminance:5}}}},
+ {id:'amber',name:'Amber dusk',category:'Cinema',contrast:110,saturation:86,color:{temperature:42,tint:8,exposure:-.15,shadows:10}},
+ {id:'pastel',name:'Pastel light',category:'Portrait',contrast:88,saturation:75,color:{exposure:.2,shadows:20,highlights:-15}},
+ {id:'retro',name:'Retro print',category:'Film',contrast:105,saturation:76,color:{temperature:18,curves:{red:[{x:0,y:.08},{x:1,y:1}],blue:[{x:0,y:.02},{x:1,y:.88}],master:[{x:0,y:.04},{x:.5,y:.54},{x:1,y:.96}]}}},
+ {id:'night',name:'Blue night',category:'Cinema',contrast:115,saturation:84,color:{exposure:-.35,temperature:-35,tint:7,shadows:8}},
+ {id:'pop',name:'Color pop',category:'Natural',contrast:112,saturation:135,color:{highlights:-12,shadows:8,hsl:{red:{saturation:8},blue:{saturation:10}}}},
+];
+export function filterPatch(id,strength=100){if(id==='original')return {brightness:100,contrast:100,saturation:100,color:null,filterLook:null};const look=filterLooks.find(l=>l.id===id);if(!look)throw new Error('Unknown filter.');const a=Math.max(0,Math.min(100,strength))/100,c=structuredClone(look.color);for(const key of ['exposure','temperature','tint','highlights','shadows','hue'])if(c[key]!==undefined)c[key]*=a;for(const values of Object.values(c.hsl||{}))for(const k of Object.keys(values))values[k]*=a;for(const points of Object.values(c.curves||{}))for(const p of points)p.y=p.x+(p.y-p.x)*a;return {brightness:100,contrast:100+((look.contrast||100)-100)*a,saturation:100+((look.saturation??100)-100)*a,color:c,filterLook:{id,strength:a*100}};}
