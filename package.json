@@ -1,9 +1,9 @@
 {
   "name": "capcut-copy",
   "productName": "CapCut Copy",
-  "version": "1.0.34",
+  "version": "1.0.35",
   "private": true,
-  "description": "Local desktop video editor inspired by the CapCut editing workspace",
+  "description": "Independent local video editor for Windows, Linux and macOS",
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
@@ -25,11 +25,12 @@
     "test:screen": "npm run build && node scripts/test-workspace.mjs --screen",
     "test:timelines": "npm run build && node scripts/test-workspace.mjs --timelines",
     "test:fullscreen": "npm run build && node scripts/test-workspace.mjs --fullscreen",
-    "model:resemble": "python3 scripts/resemble-model.py",
+    "model:resemble": "node scripts/models.mjs --resemble",
     "build:native": "node scripts/build-native.mjs",
-    "pretest": "mkdir -p evidence",
-    "models": "python3 scripts/whisper-model.py && npm run model:resemble",
-    "dist:mac": "npm run models && npm run build:native && npm run build && node scripts/package.mjs --dmg"
+    "pretest": "node -e \"require('node:fs').mkdirSync('evidence',{recursive:true})\"",
+    "models": "node scripts/models.mjs",
+    "dist:mac": "npm run models && npm run build:native && npm run build && node scripts/package.mjs --dmg",
+    "dist:desktop": "npm run models && npm run build && node scripts/package-desktop.mjs"
   },
   "dependencies": {
     "react": "^19.1.0",

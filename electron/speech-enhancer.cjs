@@ -9,9 +9,15 @@ const script = path.resolve(__dirname, '../enhance.py');
 
 // Finder launches do not necessarily inherit the user's terminal PATH.
 async function findPython(signal, resemble) {
-  const candidates = ['/usr/local/bin/python3', '/opt/homebrew/bin/python3', 'python3'];
-  if (resemble) candidates.unshift('/usr/bin/python3', '/opt/homebrew/bin/python3.11');
-  candidates.unshift(path.join(require('node:os').homedir(), 'Library', 'Application Support', 'CapCut Copy', 'voice-env', 'bin', 'python3'));
+  const home = require('node:os').homedir();
+  const candidates = process.platform === 'win32'
+    ? [path.join(home,'.capcut-copy','voice-env','Scripts','python.exe'), 'python.exe','python3.exe']
+    : [path.join(home,'.capcut-copy','voice-env','bin','python3'), 'python3','/usr/local/bin/python3','/usr/bin/python3'];
+  if(process.platform==='darwin'){
+    candidates.unshift('/opt/homebrew/bin/python3');
+    if (resemble) candidates.unshift('/usr/bin/python3', '/opt/homebrew/bin/python3.11');
+    candidates.unshift(path.join(home, 'Library', 'Application Support', 'CapCut Copy', 'voice-env', 'bin', 'python3'));
+  }
   const check = resemble
     ? 'from importlib.util import find_spec; import sys; assert sys.version_info >= (3,9) and all(find_spec(p) for p in ("numpy","torch","torchaudio"))'
     : 'import numpy.lib.stride_tricks as s; assert hasattr(s,"sliding_window_view")';
@@ -37,12 +43,13 @@ async function enhanceSpeech({file, output, strength, ffmpeg, signal, progress, 
   await new Promise((resolve, reject) => {
     const proc = spawn(python, ['-B', script, file, '-o', output,
       '--strength', String(Math.round(strength)), '--ffmpeg', ffmpeg, '--progress', ...(resemble ? ['--resemble-model', model] : [])], {
-      detached: true, stdio: ['ignore','pipe','pipe'],
+      detached: process.platform!=='win32', windowsHide:true, stdio: ['ignore','pipe','pipe'],
       env: {...process.env, TMPDIR: path.dirname(output)}
     });
     // Terminate the helper and its active FFmpeg child together on macOS.
     const cancel = () => {
       if (!proc.pid || proc.exitCode !== null || proc.signalCode !== null) return;
+      if(process.platform==='win32'){proc.kill();return;}
       try { process.kill(-proc.pid, 'SIGTERM'); } catch { proc.kill('SIGTERM'); }
     };
     signal?.addEventListener('abort', cancel, {once:true});

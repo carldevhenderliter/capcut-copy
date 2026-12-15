@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=CapCut Copy
+Comment=Edit local video and audio
+Exec=/opt/capcut-copy/capcut-copy
+Icon=capcut-copy
+Terminal=false
+Categories=AudioVideo;Video;AudioVideoEditing;
+StartupWMClass=capcut-copy

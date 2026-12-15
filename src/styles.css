@@ -271,3 +271,7 @@ body.slipping,body.slipping *{cursor:ew-resize!important;user-select:none}
 .word-highlight input:disabled{opacity:.4}
 .word-highlight input::-webkit-color-swatch{border:1px solid #ffffff30;border-radius:4px}
 .captions-browser .sync-words{margin:6px 0 0}
+
+.editor[data-native-frame] .title-left{padding-left:8px}
+.editor[data-native-frame] .app-menu{left:8px}
+.editor[data-native-frame] .titlebar{-webkit-app-region:no-drag}

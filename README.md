@@ -1,10 +1,36 @@
 # CapCut Copy
 
-An independent Electron video editor for Apple silicon Macs. Open directly into a multi-track workspace, record a screen or voice-over, edit alternate timelines, and export video or audio. Media processing stays on your Mac.
+An independent Electron video editor for Windows, Linux and macOS. Open directly into a multi-track workspace, record a screen or voice-over, edit alternate timelines, and export video or audio. Media processing stays on your Mac.
 
-**[Download for Mac](https://github.com/carldevhenderliter/capcut-copy/releases/latest)** · [Development log](DEVLOG.md) · [Build from source](#development-and-validation)
+**[Download the latest release](https://github.com/carldevhenderliter/capcut-copy/releases/latest)** · [Development log](DEVLOG.md) · [Build from source](#development-and-validation)
 
-## Install on macOS
+## Choose a download
+
+Open **Assets** in the [latest release](https://github.com/carldevhenderliter/capcut-copy/releases/latest). The three builds include Electron and local speech model weights. Each installer has a matching SHA-256 checksum file. Automatic foreground cutout and object tracking use Apple Vision and require macOS. Chroma key, stabilization, timeline editing and audio tools are available on all three platforms.
+
+### Windows x64
+
+Download the **windows-x64-setup.exe** file and run it to install CapCut Copy for your account. The installer creates a Start menu shortcut. It is unsigned, so Windows may display a warning. Verify the installer against its checksum using `Get-FileHash` in PowerShell.
+
+For media import and export, install FFmpeg in PowerShell and reopen the app.
+
+```powershell
+winget install --id Gyan.FFmpeg -e
+```
+
+### Linux x64
+
+Download the **linux-amd64.deb** file on Ubuntu or Debian. In its download folder run the following command, using the version you downloaded. APT installs FFmpeg and the required system libraries.
+
+```sh
+sudo apt install ./CapCut-Copy-1.0.35-linux-amd64.deb
+```
+
+Launch **CapCut Copy** from your desktop menu or run `/opt/capcut-copy/capcut-copy`. Screen capture and system sound depend on the desktop session and its capture permissions.
+
+For automatic captions on Windows or Linux, place the [whisper.cpp](https://github.com/ggml-org/whisper.cpp) command-line program (`whisper-cli` or `whisper-cli.exe`) on PATH. Restart the editor after installing it.
+
+### macOS
 
 Requires macOS 14 or later and an Apple silicon chip. Download the `.dmg` under **Assets**, open it, and drag **CapCut Copy** to **Applications**. The disk image includes the Electron runtime, native helpers, and both speech models.
 
@@ -16,7 +42,7 @@ brew install ffmpeg whisper.cpp
 
 FFmpeg provides both `ffmpeg` and `ffprobe`. The optional caption tool uses `whisper-cli`. Screen recording and microphone access require macOS permissions when you choose those features. Optional speech restoration uses [Python packages](#voice-enhancement-dependencies).
 
-The app is ad-hoc signed and has no Apple notarization. macOS may block the first launch. Check that you trust the source and verify the download against the matching `.sha256` file in the release. In the folder containing both files, run `shasum -a 256 -c CapCut-Copy-1.0.34-mac-arm64.dmg.sha256`.
+The app is ad-hoc signed and has no Apple notarization. macOS may block the first launch. Check that you trust the source and verify the download against the matching `.sha256` file in the release. In the folder containing both files, run `shasum -a 256 -c CapCut-Copy-1.0.35-mac-arm64.dmg.sha256`.
 
 ## Editing
 
@@ -44,14 +70,16 @@ The [morluto/rea repository](https://github.com/morluto/rea) informed the projec
 
 ## Development and validation
 
-Use Node.js 24, npm, Python 3, Xcode Command Line Tools and the Homebrew tools above. The source checkout excludes model weights, private editing projects, recordings, build output and local verification files.
+Use Node.js 24, npm, Python 3, curl and FFmpeg. Build on the target operating system. For Windows use Inno Setup 6, with ISCC.exe in its standard install directory or on PATH. For Linux use dpkg-deb on x64 Debian or Ubuntu. Mac builds require Xcode Command Line Tools and the Homebrew tools above. The source checkout excludes model weights, private editing projects, recordings, build output and local verification files.
 
 ```sh
 npm ci
 npm run models       # download and verify Whisper and Resemble weights
-npm run build:native # compile Vision helpers
+npm run build:native # macOS only, compile Vision helpers
 npm start            # build and run the desktop editor
-npm test
+node --test tests/platform.test.mjs tests/editing.test.mjs tests/timelines.test.mjs
+npm test             # full integration suite on Apple silicon
+npm run dist:desktop # Windows installer or Linux .deb on the target OS
 npm run dist:mac     # build a DMG and SHA-256 checksum in release/
 ```
 
@@ -59,11 +87,11 @@ Run `npm run package` for just the application bundle in `/private/tmp/capcut-co
 
 ### Publishing a release
 
-Use **Actions → Mac release → Run workflow** to build a test disk image. Pushing a version tag such as `v1.0.34` that matches `package.json` builds the app, verifies the disk image and publishes the DMG and checksum on GitHub Releases.
+Use **Actions → Desktop release → Run workflow** to test the installers. A version tag matching `package.json` publishes all three installers and their checksums after the build jobs pass.
 
 ### Voice enhancement dependencies
 
-Basic speech cleanup requires Python 3 and NumPy. Resemble additionally requires matching PyTorch and torchaudio packages. Use a Python installation available to Finder, such as Homebrew Python. For a dedicated environment, run these commands from Terminal.
+Basic speech cleanup requires Python 3 and NumPy. Resemble additionally requires matching PyTorch and torchaudio packages. On Linux or Windows you can install these packages in a Python environment on PATH, or in `~/.capcut-copy/voice-env`. On macOS use a Python installation available to Finder, such as Homebrew Python. For a dedicated environment, run these commands from Terminal.
 
 ```sh
 python3 -m venv "$HOME/Library/Application Support/CapCut Copy/voice-env"

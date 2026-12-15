@@ -196,7 +196,7 @@ export default function ScreenRecorder({start,fps,timeline,onKeep,onClose,contro
         <label>Minimize editor when recording<input type="checkbox" checked={minimize} onChange={e=>setMinimize(e.target.checked)}/></label>
       </div>
       <p>For a clean recording, choose the editor window or drag the floating bar to another screen.</p>
-      <p>Stop with <kbd>{stopKeys}</kbd> or click Stop in the Mac menu bar. Takes save to Movies → CapCut Copy.</p>
+      <p>Stop with <kbd>{stopKeys}</kbd> or click Stop in the recording controls. Takes save to {navigator.platform.includes('Mac')?'Movies':'Videos'} → CapCut Copy.</p>
       <footer><button className="primary" disabled={mic&&!micReady} onClick={choose}><i/>Choose source &amp; record</button></footer>
     </>}
     {phase==='choosing'&&<p role="status">Select a screen or window and approve any requested audio access. Cancel in the picker to go back.</p>}

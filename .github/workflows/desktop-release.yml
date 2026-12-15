@@ -1,0 +1,110 @@
+name: Desktop release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish all verified installers as a new version from main
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-2025, target: windows-x64}
+          - {os: ubuntu-24.04, target: linux-amd64}
+          - {os: macos-15, target: mac-arm64}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --no-audit --no-fund
+      - run: node --test tests/platform.test.mjs tests/timelines.test.mjs tests/editing.test.mjs
+      - name: Prepare Windows installer compiler and media tools
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --version=6.4.3 -y --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'Inno Setup installation failed' }
+          }
+          if (!(Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg -y --no-progress
+          }
+      - if: runner.os == 'macOS'
+        run: npm run dist:mac
+      - if: runner.os != 'macOS'
+        run: npm run dist:desktop
+      - name: Install, export and launch on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = (Get-Item release/*-setup.exe).FullName
+          $dest = "$env:RUNNER_TEMP\CapCut Copy"
+          $p = Start-Process -FilePath $setup -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$dest`"" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Setup failed ($($p.ExitCode))" }
+          node scripts/test-installed.mjs "$dest\CapCut Copy.exe" "$dest\resources"
+      - name: Install, export and launch on Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ./release/*.deb xvfb xauth
+          xvfb-run -a node scripts/test-installed.mjs /opt/capcut-copy/capcut-copy /opt/capcut-copy/resources
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: |
+            release/*.exe
+            release/*.deb
+            release/*.dmg
+            release/*.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5
+
+  publish:
+    needs: build
+    if: github.ref_type == 'tag' || (inputs.publish && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: release
+      - name: Check all installers and publish
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('../package.json').version")
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$GITHUB_REF_NAME" = "v$version"
+          fi
+          for suffix in mac-arm64.dmg linux-amd64.deb windows-x64-setup.exe; do
+            sha256sum -c "CapCut-Copy-$version-$suffix.sha256"
+          done
+          gh release create "v$version" *.dmg *.deb *.exe *.sha256 --target "$GITHUB_SHA" \
+            --repo "$GITHUB_REPOSITORY" --title "CapCut Copy v$version" \
+            --notes-file ../build/Release.md

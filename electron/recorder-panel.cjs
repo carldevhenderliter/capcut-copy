@@ -16,7 +16,7 @@ function recorderPanel(win,onCommand){
       nodeIntegration:false,contextIsolation:true,backgroundThrottling:false}
   });
   panel.setAlwaysOnTop(true,'floating');
-  panel.setVisibleOnAllWorkspaces(true,{visibleOnFullScreen:true,skipTransformProcessType:true});
+  if(process.platform!=='win32')panel.setVisibleOnAllWorkspaces(true,{visibleOnFullScreen:true,skipTransformProcessType:true});
   panel.webContents.setWindowOpenHandler(()=>({action:'deny'}));
   panel.webContents.on('will-navigate',e=>e.preventDefault());
   let state,ready=false,hidden=false,closing=false;

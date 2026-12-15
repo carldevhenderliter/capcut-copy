@@ -14,7 +14,10 @@ protocol.registerSchemesAsPrivileged([{scheme:'media',privileges:{standard:true,
 let win, projectPath = null, exportProcess = null, lastExport = null, exporting = false;
 const media = new Map();
 let processingController=null;
-function binary(name) { const candidates=[path.join(process.resourcesPath,'bin',name), `/opt/homebrew/bin/${name}`, `/usr/local/bin/${name}`]; return candidates.find(p=>fsSync.existsSync(p)) || name; }
+const {findTool,installAdvice,safeName}=require('./platform.cjs');
+function binary(name) {
+  return findTool(name,process.resourcesPath) || path.join(process.resourcesPath,'bin',name+(process.platform==='win32'?'.exe':''));
+}
 let timelineMedia;
 function mediaAnalysis(){return timelineMedia ||= new (require('./timeline-media.cjs').TimelineMedia)({ffmpeg:binary('ffmpeg'),cacheDir:path.join(app.getPath('userData'),'timeline-cache')});}
 const store=new (require('./project-store.cjs').ProjectStore)(app.getPath('userData'),async p=>(await import('../src/model.js')).validateProject(p));
@@ -39,7 +42,7 @@ async function importPaths(paths) {
 }
 app.whenReady().then(async()=>{
   protocol.handle('media',request=>{ const id=new URL(request.url).pathname.slice(1); const file=media.get(id); return mediaResponse(request,file); });
-  win=new BrowserWindow({width:1600,height:980,minWidth:1050,minHeight:700,title:'CapCut Copy',backgroundColor:'#1c1c1c',titleBarStyle:'hidden',trafficLightPosition:{x:15,y:13},webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
+  win=new BrowserWindow({width:1600,height:980,minWidth:1050,minHeight:700,title:'CapCut Copy',backgroundColor:'#1c1c1c',...(process.platform==='darwin'?{titleBarStyle:'hidden',trafficLightPosition:{x:15,y:13}}:{autoHideMenuBar:true,icon:path.join(process.resourcesPath,'icon.png')}),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}));
   win.webContents.on('will-navigate',(e,url)=>{if(url!==win.webContents.getURL())e.preventDefault();});
   require('./permissions.cjs').configurePermissions(win.webContents);
@@ -50,11 +53,11 @@ app.whenReady().then(async()=>{
   const {commands}=await import('../src/commands.js');
   Menu.setApplicationMenu(Menu.buildFromTemplate(require('./menu.cjs').editorMenu(commands,send)));
   if(process.env.VITE_DEV_SERVER_URL) await win.loadURL(process.env.VITE_DEV_SERVER_URL); else await win.loadFile(path.join(__dirname,'../dist/index.html'));
-  if(app.isPackaged && ['ffmpeg','ffprobe'].some(name=>binary(name)===name)){
-    const command='brew install ffmpeg whisper.cpp';
+  if(app.isPackaged && ['ffmpeg','ffprobe'].some(name=>!findTool(name,process.resourcesPath))){
+    const {command,detail}=installAdvice();
     const {response}=await dialog.showMessageBox(win,{
       type:'info', message:'Install media tools to import and export',
-      detail:'Install Homebrew from brew.sh if needed, then run this command in Terminal and reopen the editor. FFmpeg handles media files and whisper.cpp enables local captions.\n\n'+command,
+      detail:detail+'\n\n'+command,
       buttons:['Copy command','Continue'],defaultId:0,cancelId:1
     });
     if(response===0) clipboard.writeText(command);
@@ -84,6 +87,7 @@ async function runTranscription(run){
  if(processingController)throw new Error('Wait for the current media operation.');
  processingController=new AbortController();
  try{
+   if(!findTool('whisper-cli',process.resourcesPath))throw new Error('Install whisper.cpp and add whisper-cli to PATH, then restart the editor to generate captions.');
    const model=[path.join(process.resourcesPath,'models','ggml-base.bin'),path.join(__dirname,'../models/ggml-base.bin')].find(p=>fsSync.existsSync(p));
    return await run({ffmpeg:binary('ffmpeg'),whisper:binary('whisper-cli'),model:model||'',signal:processingController.signal,
      onProgress:value=>win.webContents.send('processing-progress',value)});
@@ -100,14 +104,14 @@ ipcMain.handle('transcribe-track',(_event,project,track,language)=>runTranscript
 }));
 ipcMain.handle('process-vocal',async(_event,id,settings,revision)=>{if(processingController)throw new Error('Wait for the current media operation.');const file=media.get(id);if(!file)throw new Error('Source media is missing.');processingController=new AbortController();try{const [source]=await importPaths([file]);const result=await require('./vocal-cache.cjs').processVocal({ffmpeg:binary('ffmpeg'),file,asset:{...source,id,revision:Number(revision)||0},options:settings,cacheDir:path.join(app.getPath('userData'),'vocal-audio'),signal:processingController.signal,onProgress:p=>win.webContents.send('processing-progress',p)});media.set('vocal-'+result.key,result.path);return {...result,url:`media://asset/vocal-${result.key}`};}finally{processingController=null;}});
 ipcMain.handle('normalize-audio',(_event,id,options)=>{const file=media.get(id);if(!file)throw new Error('Source media is missing.');return require('./audio.cjs').normalizeAudio(binary('ffmpeg'),file,options);});
-for(const [channel,method]of [['stabilize','stabilize'],['track-motion','track']])ipcMain.handle(channel,async(_event,id,options)=>{if(processingController)throw new Error('Wait for the current media operation.');const file=media.get(id);if(!file)throw new Error('Source media is missing.');processingController=new AbortController();try{const [asset]=await importPaths([file]);const helper=[path.join(process.resourcesPath,'bin/motion-track'),path.join(__dirname,'../bin/motion-track')].find(p=>fsSync.existsSync(p));const result=await require('./motion.cjs')[method]({ffmpeg:binary('ffmpeg'),helper,file,asset,options,cacheDir:path.join(app.getPath('userData'),'motion'),signal:processingController.signal,onProgress:p=>win.webContents.send('processing-progress',p)});if(method==='track')return result;const [output]=await importPaths([result.path]);return {...output,duration:result.duration,name:asset.name+' · Stabilized'};}finally{processingController=null;}});
-ipcMain.handle('auto-cutout',async(_event,id,options)=>{if(processingController)throw new Error('Wait for the current media operation.');const file=media.get(id);if(!file)throw new Error('Source media is missing.');processingController=new AbortController();try{const [asset]=await importPaths([file]);const helper=[path.join(process.resourcesPath,'bin','foreground-mask'),path.join(__dirname,'../bin/foreground-mask')].find(p=>fsSync.existsSync(p));if(!helper)throw new Error('The local cutout helper is missing.');const result=await require('./cutout.cjs').cutout({ffmpeg:binary('ffmpeg'),helper,file,asset,options,cacheDir:path.join(app.getPath('userData'),'cutouts'),signal:processingController.signal,onProgress:p=>win.webContents.send('processing-progress',p)});const [output]=await importPaths([result.path]);return {...output,...result,id:output.id,url:output.url,name:asset.name+' · Cutout'};}finally{processingController=null;}});
+for(const [channel,method]of [['stabilize','stabilize'],['track-motion','track']])ipcMain.handle(channel,async(_event,id,options)=>{if(processingController)throw new Error('Wait for the current media operation.');const file=media.get(id);if(!file)throw new Error('Source media is missing.');processingController=new AbortController();try{const [asset]=await importPaths([file]);const helper=[path.join(process.resourcesPath,'bin/motion-track'),path.join(__dirname,'../bin/motion-track')].find(p=>fsSync.existsSync(p));if(method==='track'&&!helper)throw Error('Motion tracking requires macOS with Apple Vision.');const result=await require('./motion.cjs')[method]({ffmpeg:binary('ffmpeg'),helper,file,asset,options,cacheDir:path.join(app.getPath('userData'),'motion'),signal:processingController.signal,onProgress:p=>win.webContents.send('processing-progress',p)});if(method==='track')return result;const [output]=await importPaths([result.path]);return {...output,duration:result.duration,name:asset.name+' · Stabilized'};}finally{processingController=null;}});
+ipcMain.handle('auto-cutout',async(_event,id,options)=>{if(processingController)throw new Error('Wait for the current media operation.');const file=media.get(id);if(!file)throw new Error('Source media is missing.');processingController=new AbortController();try{const [asset]=await importPaths([file]);const helper=[path.join(process.resourcesPath,'bin','foreground-mask'),path.join(__dirname,'../bin/foreground-mask')].find(p=>fsSync.existsSync(p));if(!helper)throw new Error('Automatic cutout requires macOS with Apple Vision.');const result=await require('./cutout.cjs').cutout({ffmpeg:binary('ffmpeg'),helper,file,asset,options,cacheDir:path.join(app.getPath('userData'),'cutouts'),signal:processingController.signal,onProgress:p=>win.webContents.send('processing-progress',p)});const [output]=await importPaths([result.path]);return {...output,...result,id:output.id,url:output.url,name:asset.name+' · Cutout'};}finally{processingController=null;}});
 ipcMain.handle('process-speed',async(_event,id,options)=>{
  if(processingController)throw new Error('Wait for the current media operation.');const file=media.get(id);if(!file)throw new Error('Source media is missing.');processingController=new AbortController();
  try{const [asset]=await importPaths([file]);const result=await require('./speed.cjs').processSpeed({ffmpeg:binary('ffmpeg'),file,cacheDir:path.join(app.getPath('userData'),'processed-media'),asset,options,signal:processingController.signal});const [output]=await importPaths([result.path]);return {...output,duration:result.duration,name:`${asset.name} · ${options.freeze!==undefined?'Freeze':options.reverse?'Reverse':'Speed curve'}`};}finally{processingController=null;}
 });
 ipcMain.handle('cancel-processing',()=>processingController?.abort());
-ipcMain.handle('save-project',async(_,p,saveAs)=>{await registerAssets(p);let file=store.info().projectPath;if(!file||saveAs){const r=await dialog.showSaveDialog(win,{defaultPath:file||`${p.name}.ccopy`,filters:[{name:'CapCut Copy project',extensions:['ccopy']}]});if(r.canceled)return null;file=r.filePath;}return store.save(p,file);});
+ipcMain.handle('save-project',async(_,p,saveAs)=>{await registerAssets(p);let file=store.info().projectPath;if(!file||saveAs){const r=await dialog.showSaveDialog(win,{defaultPath:file||`${safeName(p.name)}.ccopy`,filters:[{name:'CapCut Copy project',extensions:['ccopy']}]});if(r.canceled)return null;file=r.filePath;}return store.save(p,file);});
 ipcMain.handle('open-project',async()=>{const r=await dialog.showOpenDialog(win,{filters:[{name:'CapCut Copy project',extensions:['ccopy']}],properties:['openFile']});if(r.canceled)return null;const p=await registerAssets(JSON.parse(await fs.readFile(r.filePaths[0],'utf8')),true);await flushDraft();await store.activate(p,r.filePaths[0]);await store.autosave(p);return p;});
 ipcMain.handle('autosave',async(_,p)=>{await registerAssets(p);if(!store.active)await store.activate(p);return store.autosave(p);});
 ipcMain.handle('new-project',async(_,p)=>{await flushDraft();await store.activate(p);await store.autosave(p);return true;});
@@ -123,7 +127,7 @@ async function exportMedia(p,options={},audioOnly=false){
   options={...options,audioOnly};
   const format=audioOnly?require('./export-options.cjs').audioExportSettings(p,options):{extension:'mp4',label:'MP4 video'};
   if(audioOnly)require('./export.cjs').buildExport(p,options);
-  const r=await dialog.showSaveDialog(win,{title:audioOnly?'Export audio':'Export video',defaultPath:`${p.name}${p.timelines?.length>1?" - "+p.timelines.find(t=>t.id===p.activeTimelineId).name.replace(/[/:]/g,"-"):""}.${format.extension}`,filters:[{name:format.label,extensions:[format.extension]}]});
+  const r=await dialog.showSaveDialog(win,{title:audioOnly?'Export audio':'Export video',defaultPath:`${safeName(p.name)}${p.timelines?.length>1?" - "+safeName(p.timelines.find(t=>t.id===p.activeTimelineId).name):""}.${format.extension}`,filters:[{name:format.label,extensions:[format.extension]}]});
   if(r.canceled)return null;
   const sources=p.assets.map(a=>a.path).concat([p.clips,...(p.timelines||[]).map(t=>t.clips||[])].flat().map(c=>c.vocal?.render?.path)).filter(Boolean);
   if(sources.some(file=>path.resolve(file)===path.resolve(r.filePath)))throw new Error('Choose a different filename to keep your source media intact.');

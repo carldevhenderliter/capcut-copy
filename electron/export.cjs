@@ -120,7 +120,16 @@ async function renderProject(ffmpeg, project, options, destination, onProgress, 
     const paths = {};
     for (const [id,data] of Object.entries(options.textImages || {})) { if(!/^[a-zA-Z0-9-]+$/.test(id)) throw new Error('Invalid text clip'); paths[id]=path.join(tmp,`${id}.png`); await fs.writeFile(paths[id],Buffer.from((typeof data==='string'?data:data.png).replace(/^data:image\/png;base64,/,''),'base64')); }
     const {args,total}=buildExport(project,options,paths);
-    await new Promise((resolve,reject)=>{ const proc=spawn(ffmpeg,[...args,destination]); onProcess(proc); let err=''; proc.stderr.on('data',d=>{err=(err+d).slice(-5000);}); proc.stdout.on('data',d=>{for(const m of d.toString().matchAll(/out_time_us=(\d+)/g)) onProgress(Math.min(99,Number(m[1])/1e6/total*100));}); proc.on('error',reject); proc.on('exit',code=>code===0?resolve():reject(new Error(code===null?'Export cancelled':`Export failed: ${err.slice(-1600)}`))); });
+    // Keep large filter graphs out of the Windows command line.
+    if(process.platform==='win32' && args.join(' ').length>20000){
+      const index=args.indexOf('-filter_complex');
+      if(index>=0){
+        const graph=path.join(tmp,'filters.txt');
+        await fs.writeFile(graph,args[index+1]);
+        args.splice(index,2,'-filter_complex_script',graph);
+      }
+    }
+    await new Promise((resolve,reject)=>{ const proc=spawn(ffmpeg,[...args,destination],{windowsHide:true}); onProcess(proc); let err=''; proc.stderr.on('data',d=>{err=(err+d).slice(-5000);}); proc.stdout.on('data',d=>{for(const m of d.toString().matchAll(/out_time_us=(\d+)/g)) onProgress(Math.min(99,Number(m[1])/1e6/total*100));}); proc.on('error',reject); proc.on('exit',code=>code===0?resolve():reject(new Error(code===null?'Export cancelled':`Export failed: ${err.slice(-1600)}`))); });
     onProgress(100);
   } finally { onProcess(null); await fs.rm(tmp,{recursive:true,force:true}); }
 }

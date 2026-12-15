@@ -1,5 +1,9 @@
 # CapCut Copy development log
 
+## Version 1.0.35 · December 14, 2026
+
+**Windows and Linux installers** bring the editor to x64 PCs. The desktop builds use native window controls, Ctrl shortcuts and platform-specific media tool setup. Automatic cutout and object tracking require Apple Vision on macOS. Chroma key and stabilization work across platforms.
+
 ## Version 1.0.34 · December 14, 2026
 
 **Mac distribution** packages the editor as a drag-and-drop disk image for Apple silicon. The build checks both speech models and verifies the app signature before creating the download.
