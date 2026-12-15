@@ -14,7 +14,7 @@ SetupIconFile=icon.ico
 UninstallDisplayIcon={app}\resources\icon.ico
 OutputDir=..\release
 OutputBaseFilename=CapCut-Copy-{#AppVersion}-windows-x64-setup
-Compression=zip/fast
+Compression=zip
 SolidCompression=no
 
 [Tasks]

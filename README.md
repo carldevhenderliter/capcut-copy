@@ -1,6 +1,6 @@
 # CapCut Copy
 
-An independent Electron video editor for Windows, Linux and macOS. Open directly into a multi-track workspace, record a screen or voice-over, edit alternate timelines, and export video or audio. Media processing stays on your Mac.
+An independent Electron video editor for Windows, Linux and macOS. Open directly into a multi-track workspace, record a screen or voice-over, edit alternate timelines, and export video or audio. Media processing stays on your computer.
 
 **[Download the latest release](https://github.com/carldevhenderliter/capcut-copy/releases/latest)** · [Development log](DEVLOG.md) · [Build from source](#development-and-validation)
 
